@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Ledger · Mayo AZ</title>
+<style>
+  :root {
+    --bg: #F1ECE0;
+    --bg-2: #E9E2D3;
+    --paper: #FAF6EC;
+    --ink: #1A1815;
+    --ink-2: #4A4438;
+    --ink-3: #847B6B;
+    --rule: #C9C0AE;
+    --rule-2: #D9D2C2;
+    --accent: #6B3410;
+    --accent-2: #8B4513;
+    --good: #3F5D3D;
+    --warn: #A04522;
+    --gold: #8C6B1F;
+
+    --serif: "New York", ui-serif, "Iowan Old Style", "Apple Garamond", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(139, 69, 19, 0.04) 0%, transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(75, 90, 60, 0.04) 0%, transparent 40%);
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+  }
+
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  header.masthead {
+    text-align: center;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 8px;
+    position: relative;
+  }
+  header.masthead::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -4px;
+    height: 1px;
+    background: var(--ink);
+  }
+
+  .eyebrow {
+    font-family: var(--sans);
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  h1.title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(48px, 8vw, 76px);
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    color: var(--ink);
+    font-style: italic;
+  }
+
+  .subhead {
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--ink-2);
+    margin-top: 14px;
+    font-style: italic;
+  }
+
+  .dateline {
+    margin-top: 18px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  /* DASHBOARD */
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    margin: 32px 0 56px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04), 0 12px 32px -16px rgba(40, 30, 20, 0.12);
+  }
+
+  .stat {
+    padding: 22px 24px;
+    border-right: 1px solid var(--rule-2);
+    position: relative;
+  }
+  .stat:last-child { border-right: none; }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: var(--serif);
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-value.editable {
+    cursor: text;
+    border-bottom: 1px dashed var(--rule);
+    display: inline-block;
+    transition: border-color 0.15s;
+  }
+  .stat-value.editable:hover {
+    border-bottom-color: var(--accent);
+  }
+  .stat-value input {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 100%;
+    border-bottom: 1px solid var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-meta {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 4px;
+  }
+  .stat-meta.good { color: var(--good); }
+  .stat-meta.warn { color: var(--warn); }
+
+  .stat-bar {
+    height: 3px;
+    background: var(--rule-2);
+    margin-top: 14px;
+    overflow: hidden;
+    position: relative;
+  }
+  .stat-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.25s ease, background 0.25s;
+  }
+  .stat-bar-fill.warn { background: var(--warn); }
+  .stat-bar-fill.good { background: var(--good); }
+
+  /* SECTIONS */
+  section.section {
+    margin-bottom: 48px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .section-header h2 {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 24px;
+    letter-spacing: -0.01em;
+  }
+
+  .section-header .total {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-header .num {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+  }
+
+  /* LINE ITEMS */
+  .items {
+    list-style: none;
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule-2);
+    transition: background 0.12s;
+  }
+  .item:hover {
+    background: linear-gradient(to right, var(--paper), transparent);
+  }
+
+  .item-name {
+    font-family: var(--sans);
+    font-size: 15px;
+    color: var(--ink);
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 100%;
+    padding: 4px 0;
+    border-bottom: 1px solid transparent;
+  }
+  .item-name:focus {
+    border-bottom-color: var(--accent);
+  }
+
+  .item-amount {
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    width: 100px;
+    text-align: right;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 4px 6px;
+    border-bottom: 1px solid transparent;
+  }
+  .item-amount:focus, .item-amount:hover {
+    border-bottom-color: var(--accent);
+  }
+
+  .item-delete {
+    width: 22px;
+    height: 22px;
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+    font-size: 16px;
+    line-height: 1;
+    border-radius: 50%;
+  }
+  .item:hover .item-delete {
+    opacity: 1;
+  }
+  .item-delete:hover {
+    color: var(--warn);
+  }
+
+  .add-item {
+    margin-top: 12px;
+    padding: 8px 0;
+    background: transparent;
+    border: none;
+    color: var(--ink-3);
+    font-family: var(--sans);
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .add-item:hover { color: var(--accent); }
+  .add-item::before {
+    content: "+";
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  /* RING FUND */
+  .ring {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 36px;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ring::before {
+    content: "";
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    border: 1px solid var(--rule-2);
+    pointer-events: none;
+  }
+  .ring::after {
+    content: "";
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 1px solid var(--rule-2);
+    pointer-events: none;
+  }
+
+  .ring-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .ring h3 {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 28px;
+    letter-spacing: -0.01em;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .ring-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  .ring-stat-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+  }
+
+  .ring-stat-value {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .ring-stat-value input {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    outline: none;
+    border-bottom: 1px dashed var(--rule);
+    padding-bottom: 2px;
+    width: 100%;
+    max-width: 130px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ring-stat-value input:focus {
+    border-bottom-color: var(--accent);
+    border-bottom-style: solid;
+  }
+
+  .ring-progress {
+    height: 6px;
+    background: var(--rule-2);
+    margin: 14px 0 10px;
+    position: relative;
+  }
+  .ring-progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--accent), var(--gold));
+    transition: width 0.4s ease;
+  }
+  .ring-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+
+  .ring-note {
+    margin-top: 22px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-2);
+    border-left: 2px solid var(--accent);
+    padding-left: 14px;
+    line-height: 1.6;
+  }
+
+  /* FOOTER */
+  footer.foot {
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .foot-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .foot-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    background: transparent;
+    border: 1px solid var(--rule);
+    color: var(--ink-2);
+    padding: 8px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .btn.danger:hover {
+    background: var(--warn);
+    border-color: var(--warn);
+  }
+
+  /* SAVE INDICATOR */
+  .save-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--ink);
+    color: var(--bg);
+    padding: 8px 14px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .save-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* SYNC PANEL */
+  .sync-panel {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .sync-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: none;
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 6px 0;
+    transition: color 0.15s;
+  }
+  .sync-toggle:hover { color: var(--ink); }
+
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ink-3);
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .sync-dot.idle { background: var(--good); }
+  .sync-dot.syncing {
+    background: var(--gold);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .sync-dot.error { background: var(--warn); }
+  .sync-dot.offline { background: var(--ink-3); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+
+  .sync-form {
+    display: none;
+    margin-top: 16px;
+    padding: 22px 24px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+  }
+  .sync-form.open { display: block; }
+
+  .sync-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .sync-row label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .sync-row input {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 9px 11px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .sync-row input:focus { border-color: var(--accent); }
+
+  .sync-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-help {
+    margin-top: 14px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.55;
+    border-left: 2px solid var(--rule);
+    padding-left: 12px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 720px) {
+    body { padding: 28px 16px 60px; }
+    .dashboard { grid-template-columns: 1fr; }
+    .stat { border-right: none; border-bottom: 1px solid var(--rule-2); }
+    .stat:last-child { border-bottom: none; }
+    .stat-value { font-size: 26px; }
+    h1.title { font-size: 44px; }
+    .ring { padding: 24px; }
+    .ring-grid { grid-template-columns: 1fr; gap: 16px; }
+    .ring-stat-value { font-size: 22px; }
+  }
+
+  /* PRINT */
+  @media print {
+    body { background: white; padding: 0; }
+    .foot-actions, .save-toast, .item-delete, .add-item { display: none !important; }
+    .stat-value.editable { border: none; }
+  }
+</style>
+</head>
+<body>
+<main class="container">
+
+  <header class="masthead">
+    <div class="eyebrow">No. 1 · PGY-1 · Mayo Clinic Arizona</div>
+    <h1 class="title">The Ledger</h1>
+    <div class="subhead">A monthly accounting of resident life</div>
+    <div class="dateline" id="dateline"></div>
+  </header>
+
+  <section class="dashboard">
+    <div class="stat">
+      <div class="stat-label">Take-Home / mo</div>
+      <div class="stat-value editable" id="takeHomeWrap">
+        <span id="takeHomeDisplay">$4,700</span>
+      </div>
+      <div class="stat-meta">After tax & benefits</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Allocated</div>
+      <div class="stat-value" id="allocatedDisplay">$0</div>
+      <div class="stat-meta" id="allocatedPct">0% of take-home</div>
+      <div class="stat-bar"><div class="stat-bar-fill" id="allocatedBar"></div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Buffer</div>
+      <div class="stat-value" id="bufferDisplay">$0</div>
+      <div class="stat-meta" id="bufferStatus">unallocated</div>
+    </div>
+  </section>
+
+  <div id="categories"></div>
+
+  <section class="section">
+    <div class="ring">
+      <div class="ring-eyebrow">The Goal</div>
+      <h3>Wedding Ring Fund</h3>
+      <div class="ring-grid">
+        <div>
+          <div class="ring-stat-label">Goal</div>
+          <div class="ring-stat-value">$<input type="number" id="ringGoal" value="4500" min="0" step="100"></div>
+        </div>
+        <div>
+          <div class="ring-stat-label">Saved so far</div>
+          <div class="ring-stat-value">$<input type="number" id="ringSaved" value="0" min="0" step="50"></div>
+        </div>
+        <div>
+          <div class="ring-stat-label">Per month</div>
+          <div class="ring-stat-value" id="ringPerMonth">$500</div>
+        </div>
+      </div>
+      <div class="ring-progress"><div class="ring-progress-fill" id="ringFill"></div></div>
+      <div class="ring-progress-meta">
+        <span id="ringPctLabel">0% complete</span>
+        <span id="ringEtaLabel">— months remaining</span>
+      </div>
+      <div class="ring-note" id="ringNote">
+        Update "Saved so far" each time you transfer to the ring fund. The estimate updates from the line item below.
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-meta">Saves automatically · Local browser storage</div>
+    <div class="foot-actions">
+      <button class="btn" id="exportBtn">Export JSON</button>
+      <button class="btn" id="printBtn">Print</button>
+      <button class="btn danger" id="resetBtn">Reset</button>
+    </div>
+  </footer>
+  <div class="sync-panel">
+    <button class="sync-toggle" id="syncToggle">
+      <span class="sync-dot offline" id="syncDot"></span>
+      <span id="syncStatus">Local only · Click to enable cross-device sync</span>
+    </button>
+    <div class="sync-form" id="syncForm">
+      <div class="sync-row">
+        <label>Endpoint URL</label>
+        <input type="url" id="syncUrl" placeholder="https://ledger-sync.your-account.workers.dev" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="sync-row">
+        <label>Sync Key (8+ chars · acts like a password)</label>
+        <input type="text" id="syncKey" placeholder="something-only-you-know" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="sync-actions">
+        <button class="btn" id="syncSave">Save & Connect</button>
+        <button class="btn" id="syncDisable">Disable Sync</button>
+      </div>
+      <div class="sync-help">
+        Use the same URL and key on every device to sync your ledger across them. Anyone with both can read or modify your data — choose a key with the seriousness of a password. Edits made offline sync up next time you're online.
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="save-toast" id="toast">Saved</div>
+
+<script>
+const STORAGE_KEY = 'theLedger_v1';
+
+const DEFAULTS = {
+  takeHome: 4700,
+  ringGoal: 4500,
+  ringSaved: 0,
+  categories: [
+    {
+      id: 'fixed',
+      name: 'Fixed Essentials',
+      items: [
+        { id: 'rent', name: 'Rent', amount: 1700 },
+        { id: 'renters', name: 'Renters insurance', amount: 15 },
+        { id: 'util', name: 'Electric / utilities', amount: 180 },
+        { id: 'internet', name: 'Internet', amount: 70 },
+        { id: 'phone', name: 'Phone', amount: 60 },
+        { id: 'carins', name: 'Car insurance', amount: 150 },
+        { id: 'gas', name: 'Gas', amount: 150 },
+        { id: 'disability', name: 'Disability insurance (own-occ)', amount: 200 }
+      ]
+    },
+    {
+      id: 'variable',
+      name: 'Variable Essentials',
+      items: [
+        { id: 'groceries', name: 'Groceries', amount: 450 },
+        { id: 'household', name: 'Household / toiletries', amount: 50 }
+      ]
+    },
+    {
+      id: 'lifestyle',
+      name: 'Lifestyle',
+      items: [
+        { id: 'dining', name: 'Dining out / coffee', amount: 200 },
+        { id: 'subs', name: 'Subscriptions', amount: 50 },
+        { id: 'gym', name: 'Gym / fitness', amount: 50 },
+        { id: 'personal', name: 'Personal care, clothing', amount: 100 },
+        { id: 'discretionary', name: 'Discretionary', amount: 50 }
+      ]
+    },
+    {
+      id: 'wealth',
+      name: 'Wealth Building',
+      items: [
+        { id: 'roth', name: 'Roth IRA', amount: 335 },
+        { id: 'emergency', name: 'Emergency fund', amount: 200 }
+      ]
+    },
+    {
+      id: 'goals',
+      name: 'Goals',
+      items: [
+        { id: 'ring', name: 'Wedding ring fund', amount: 500 }
+      ]
+    }
+  ]
+};
+
+let state = load();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.categories)) return parsed;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULTS));
+}
+
+function save() {
+  state._lastModified = Date.now();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    flashToast('Saved');
+  } catch (e) {
+    flashToast('Save failed');
+  }
+  if (syncEnabled()) pushState();
+}
+
+let toastTimer;
+function flashToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1100);
+}
+
+function fmt(n) {
+  const num = Number(n) || 0;
+  return '$' + num.toLocaleString('en-US', { maximumFractionDigits: 0 });
+}
+
+function uid() {
+  return 'i_' + Math.random().toString(36).slice(2, 9);
+}
+
+// Render functions
+function render() {
+  renderDashboard();
+  renderCategories();
+  renderRing();
+  setDateline();
+}
+
+function setDateline() {
+  const d = new Date();
+  const month = d.toLocaleString('en-US', { month: 'long' });
+  document.getElementById('dateline').textContent =
+    `${month} ${d.getFullYear()} · Vol. 1 · Auto-saving`;
+}
+
+function renderDashboard() {
+  const allocated = totalAllocated();
+  const buffer = state.takeHome - allocated;
+  const pct = state.takeHome > 0 ? (allocated / state.takeHome) * 100 : 0;
+
+  document.getElementById('takeHomeDisplay').textContent = fmt(state.takeHome);
+  document.getElementById('allocatedDisplay').textContent = fmt(allocated);
+  document.getElementById('bufferDisplay').textContent = fmt(buffer);
+
+  document.getElementById('allocatedPct').textContent =
+    pct.toFixed(0) + '% of take-home';
+
+  const bar = document.getElementById('allocatedBar');
+  bar.style.width = Math.min(pct, 100) + '%';
+  bar.classList.remove('warn', 'good');
+  if (pct > 100) bar.classList.add('warn');
+  else if (pct < 95) bar.classList.add('good');
+
+  const status = document.getElementById('bufferStatus');
+  status.classList.remove('good', 'warn');
+  if (buffer < 0) {
+    status.textContent = 'Over by ' + fmt(Math.abs(buffer));
+    status.classList.add('warn');
+  } else if (buffer < 100) {
+    status.textContent = 'Tight margin';
+    status.classList.add('warn');
+  } else {
+    status.textContent = 'Healthy buffer';
+    status.classList.add('good');
+  }
+}
+
+function totalAllocated() {
+  return state.categories.reduce((sum, cat) =>
+    sum + cat.items.reduce((s, it) => s + (Number(it.amount) || 0), 0), 0
+  );
+}
+
+function categoryTotal(cat) {
+  return cat.items.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+}
+
+function renderCategories() {
+  const root = document.getElementById('categories');
+  root.innerHTML = '';
+
+  state.categories.forEach((cat, ci) => {
+    const section = document.createElement('section');
+    section.className = 'section';
+
+    const header = document.createElement('div');
+    header.className = 'section-header';
+    header.innerHTML = `
+      <span class="num">${String(ci + 1).padStart(2, '0')}</span>
+      <h2>${cat.name}</h2>
+      <span class="total">${fmt(categoryTotal(cat))} / mo</span>
+    `;
+    section.appendChild(header);
+
+    const ul = document.createElement('ul');
+    ul.className = 'items';
+
+    cat.items.forEach((item) => {
+      const li = document.createElement('li');
+      li.className = 'item';
+
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.className = 'item-name';
+      nameInput.value = item.name;
+      nameInput.addEventListener('change', () => {
+        item.name = nameInput.value;
+        save();
+      });
+
+      const amountInput = document.createElement('input');
+      amountInput.type = 'number';
+      amountInput.className = 'item-amount';
+      amountInput.value = item.amount;
+      amountInput.min = 0;
+      amountInput.step = 5;
+      amountInput.addEventListener('input', () => {
+        item.amount = Number(amountInput.value) || 0;
+        renderDashboard();
+        header.querySelector('.total').textContent = fmt(categoryTotal(cat)) + ' / mo';
+        if (item.id === 'ring' || item.name.toLowerCase().includes('ring')) {
+          renderRing();
+        }
+      });
+      amountInput.addEventListener('change', save);
+
+      const del = document.createElement('button');
+      del.className = 'item-delete';
+      del.innerHTML = '×';
+      del.title = 'Remove';
+      del.addEventListener('click', () => {
+        cat.items = cat.items.filter((x) => x.id !== item.id);
+        render();
+        save();
+      });
+
+      li.appendChild(nameInput);
+      li.appendChild(amountInput);
+      li.appendChild(del);
+      ul.appendChild(li);
+    });
+
+    section.appendChild(ul);
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-item';
+    addBtn.textContent = 'Add line item';
+    addBtn.addEventListener('click', () => {
+      cat.items.push({ id: uid(), name: 'New item', amount: 0 });
+      render();
+      save();
+    });
+    section.appendChild(addBtn);
+
+    root.appendChild(section);
+  });
+}
+
+function renderRing() {
+  const ringItem = state.categories
+    .flatMap(c => c.items)
+    .find(i => i.id === 'ring' || i.name.toLowerCase().includes('ring'));
+  const perMonth = ringItem ? ringItem.amount : 0;
+
+  document.getElementById('ringPerMonth').textContent = fmt(perMonth);
+  document.getElementById('ringGoal').value = state.ringGoal;
+  document.getElementById('ringSaved').value = state.ringSaved;
+
+  const goal = state.ringGoal || 0;
+  const saved = state.ringSaved || 0;
+  const pct = goal > 0 ? Math.min((saved / goal) * 100, 100) : 0;
+  document.getElementById('ringFill').style.width = pct + '%';
+  document.getElementById('ringPctLabel').textContent = pct.toFixed(0) + '% complete';
+
+  const remaining = Math.max(goal - saved, 0);
+  const eta = perMonth > 0 ? Math.ceil(remaining / perMonth) : '—';
+  document.getElementById('ringEtaLabel').textContent =
+    remaining === 0 ? 'Goal reached' : `${eta} month${eta === 1 ? '' : 's'} remaining`;
+
+  const note = document.getElementById('ringNote');
+  if (remaining === 0) {
+    note.textContent = 'Goal reached. Time to make the call.';
+  } else if (perMonth === 0) {
+    note.textContent = 'Set a "Wedding ring fund" amount in the Goals section to see your timeline.';
+  } else {
+    const monthsToGoal = Math.ceil(remaining / perMonth);
+    const finishDate = new Date();
+    finishDate.setMonth(finishDate.getMonth() + monthsToGoal);
+    const month = finishDate.toLocaleString('en-US', { month: 'long' });
+    note.textContent = `At ${fmt(perMonth)}/mo, you reach the goal around ${month} ${finishDate.getFullYear()}.`;
+  }
+}
+
+// Take-home inline edit
+function setupTakeHomeEdit() {
+  const wrap = document.getElementById('takeHomeWrap');
+  wrap.addEventListener('click', () => {
+    if (wrap.querySelector('input')) return;
+    const current = state.takeHome;
+    wrap.innerHTML = `<input type="number" value="${current}" min="0" step="50" id="takeHomeInput">`;
+    const input = document.getElementById('takeHomeInput');
+    input.focus();
+    input.select();
+
+    const finish = () => {
+      state.takeHome = Number(input.value) || 0;
+      wrap.innerHTML = `<span id="takeHomeDisplay">${fmt(state.takeHome)}</span>`;
+      renderDashboard();
+      save();
+    };
+    input.addEventListener('blur', finish);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') input.blur();
+      if (e.key === 'Escape') {
+        wrap.innerHTML = `<span id="takeHomeDisplay">${fmt(state.takeHome)}</span>`;
+      }
+    });
+    input.addEventListener('input', () => {
+      state.takeHome = Number(input.value) || 0;
+      renderDashboard();
+    });
+  });
+}
+
+// Ring inputs
+document.getElementById('ringGoal').addEventListener('input', (e) => {
+  state.ringGoal = Number(e.target.value) || 0;
+  renderRing();
+});
+document.getElementById('ringGoal').addEventListener('change', save);
+
+document.getElementById('ringSaved').addEventListener('input', (e) => {
+  state.ringSaved = Number(e.target.value) || 0;
+  renderRing();
+});
+document.getElementById('ringSaved').addEventListener('change', save);
+
+// Footer actions
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('Reset all values to defaults? Your custom items will be lost.')) {
+    state = JSON.parse(JSON.stringify(DEFAULTS));
+    save();
+    render();
+  }
+});
+
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ledger-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// ─── SYNC LAYER ────────────────────────────────────────────────
+// Stateless function (Cloudflare Worker) + KV store as remote.
+// Local timestamp wins on conflict; pull on load, debounced push on edit.
+const SYNC_CONFIG_KEY = 'theLedger_sync_v1';
+let syncConfig = (() => {
+  try { return JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY) || '{}'); }
+  catch { return {}; }
+})();
+let syncTimer;
+let isPullingInitial = false;
+
+function syncEnabled() {
+  return !!(syncConfig.url && syncConfig.key && syncConfig.key.length >= 8);
+}
+
+function setSyncStatus(status, text) {
+  const dot = document.getElementById('syncDot');
+  const label = document.getElementById('syncStatus');
+  dot.className = 'sync-dot ' + status;
+  if (text) label.textContent = text;
+}
+
+async function pullState() {
+  if (!syncEnabled()) return;
+  isPullingInitial = true;
+  setSyncStatus('syncing', 'Pulling from server…');
+  try {
+    const r = await fetch(`${syncConfig.url}?key=${encodeURIComponent(syncConfig.key)}`);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const text = await r.text();
+    if (text && text.trim() !== 'null') {
+      const remote = JSON.parse(text);
+      const localTs = state._lastModified || 0;
+      const remoteTs = remote._lastModified || 0;
+      if (remoteTs > localTs) {
+        // Remote wins — newer edits from another device
+        state = remote;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        render();
+        setSyncStatus('idle', 'Synced · pulled newer data');
+      } else if (localTs > remoteTs) {
+        // Local wins — push to overwrite older remote
+        await pushState(true);
+      } else {
+        setSyncStatus('idle', 'Synced · already up to date');
+      }
+    } else {
+      // Empty server — seed it with local state
+      await pushState(true);
+    }
+  } catch (e) {
+    setSyncStatus('error', `Sync error: ${e.message}`);
+  } finally {
+    isPullingInitial = false;
+  }
+}
+
+async function pushState(immediate = false) {
+  if (!syncEnabled() || isPullingInitial) return;
+  if (!immediate) {
+    // Debounce — wait 800ms after last edit
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => pushState(true), 800);
+    return;
+  }
+  setSyncStatus('syncing', 'Saving to server…');
+  try {
+    const r = await fetch(`${syncConfig.url}?key=${encodeURIComponent(syncConfig.key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state),
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    setSyncStatus('idle', 'Synced · ' + new Date().toLocaleTimeString());
+  } catch (e) {
+    setSyncStatus('error', `Sync error: ${e.message}`);
+  }
+}
+
+// Sync UI
+document.getElementById('syncToggle').addEventListener('click', () => {
+  const form = document.getElementById('syncForm');
+  form.classList.toggle('open');
+  if (form.classList.contains('open')) {
+    if (syncConfig.url) document.getElementById('syncUrl').value = syncConfig.url;
+    if (syncConfig.key) document.getElementById('syncKey').value = syncConfig.key;
+  }
+});
+
+document.getElementById('syncSave').addEventListener('click', async () => {
+  const url = document.getElementById('syncUrl').value.trim().replace(/\/$/, '');
+  const key = document.getElementById('syncKey').value.trim();
+  if (!url || !key) { alert('Both fields are required.'); return; }
+  if (key.length < 8) { alert('Sync key must be at least 8 characters.'); return; }
+  syncConfig = { url, key };
+  localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+  document.getElementById('syncForm').classList.remove('open');
+  await pullState();
+});
+
+document.getElementById('syncDisable').addEventListener('click', () => {
+  if (!confirm('Disable sync? Your local copy will be kept but no longer syncs to other devices.')) return;
+  syncConfig = {};
+  localStorage.removeItem(SYNC_CONFIG_KEY);
+  setSyncStatus('offline', 'Local only · Click to enable cross-device sync');
+  document.getElementById('syncForm').classList.remove('open');
+});
+
+// Pull on load if configured
+if (syncEnabled()) {
+  pullState();
+}
+
+// Init
+setupTakeHomeEdit();
+render();
+</script>
+
+</body>
+</html>
